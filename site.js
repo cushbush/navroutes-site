@@ -91,28 +91,87 @@ const browserLanguageLabels = {
 };
 const pageLanguage = document.documentElement.lang.slice(0, 2);
 
-document.querySelectorAll('.language-switcher').forEach(switcher => {
-  const select = document.createElement('select');
-  select.setAttribute('aria-label', selectorLabels[pageLanguage] || selectorLabels.en);
-  languages.forEach(language => {
-    const option = document.createElement('option');
-    option.value = language.code;
-    option.textContent = language.label;
-    select.append(option);
+const languageSwitchers = document.querySelectorAll('.language-switcher');
+if (languageSwitchers.length && typeof window.HTMLDialogElement?.prototype.showModal === 'function') {
+  const selectedLanguage = currentRouteLanguage || languages[0];
+  const languageLabel = selectorLabels[pageLanguage] || selectorLabels.en;
+  const dialog = document.createElement('dialog');
+  dialog.id = 'language-picker';
+  dialog.className = 'language-picker';
+  dialog.setAttribute('aria-labelledby', 'language-picker-title');
+  dialog.innerHTML = `
+    <div class="language-picker-header">
+      <h2 id="language-picker-title"></h2>
+      <form method="dialog">
+        <button type="submit" aria-label="Close"><i data-lucide="x" aria-hidden="true"></i></button>
+      </form>
+    </div>
+    <label class="language-picker-search">
+      <i data-lucide="search" aria-hidden="true"></i>
+      <input type="search" autocomplete="off" spellcheck="false">
+    </label>
+    <ul class="language-picker-results"></ul>
+    <p class="language-picker-empty" role="status" lang="en" hidden>No languages found.</p>`;
+  dialog.querySelector('h2').textContent = languageLabel;
+  const search = dialog.querySelector('input');
+  search.setAttribute('aria-label', pageLanguage === 'en' ? 'Search languages' : languageLabel);
+  search.placeholder = pageLanguage === 'en' ? 'Search languages' : languageLabel + '…';
+  const results = dialog.querySelector('ul');
+  const empty = dialog.querySelector('.language-picker-empty');
+  const englishLanguageNames = typeof Intl.DisplayNames === 'function'
+    ? new Intl.DisplayNames(['en'], { type: 'language' })
+    : null;
+  const normalizeSearch = value => value.normalize('NFKD').replace(/\p{Mark}/gu, '').toLowerCase();
+  const options = [...languages]
+    .sort((first, second) => first.label.localeCompare(second.label, pageLanguage))
+    .map(language => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      const basePath = language.path.slice(0, -1);
+      const destination = localizedPageSuffix ? basePath + localizedPageSuffix : language.path;
+      link.href = destination + window.location.search + window.location.hash;
+      link.lang = language.code === 'sr-me' ? 'sr-Latn-ME' : language.code;
+      link.textContent = language.label;
+      if (language === selectedLanguage) link.setAttribute('aria-current', 'page');
+      item.append(link);
+      results.append(item);
+      const name = englishLanguageNames?.of(language.code) || '';
+      return { item, searchText: normalizeSearch(language.label + ' ' + language.code + ' ' + name) };
+    });
+
+  function filterLanguages() {
+    const query = normalizeSearch(search.value.trim());
+    options.forEach(({ item, searchText }) => { item.hidden = !searchText.includes(query); });
+    empty.hidden = options.some(({ item }) => !item.hidden);
+    results.scrollTop = 0;
+  }
+
+  search.addEventListener('input', filterLanguages);
+  search.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.isComposing) {
+      event.preventDefault();
+      dialog.close();
+    }
   });
-  const selectedLanguage = currentRouteLanguage ||
-    languages.find(language => currentPath === language.path.replace(/\/+$/, '') || currentPath === language.path);
-  select.value = selectedLanguage?.code || 'en';
-  select.addEventListener('change', () => {
-    const language = languages.find(item => item.code === select.value);
-    const basePath = language.path.replace(/\/+$/, '');
-    const destination = localizedPageSuffix
-      ? `${basePath}${localizedPageSuffix}`
-      : (language.path || '/');
-    window.location.assign(`${destination}${window.location.search}${window.location.hash}`);
+  document.body.append(dialog);
+  languageSwitchers.forEach(switcher => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'language-picker-trigger';
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-controls', dialog.id);
+    button.setAttribute('aria-label', languageLabel + ': ' + selectedLanguage.label);
+    button.innerHTML = '<i data-lucide="globe" aria-hidden="true"></i><span></span><i data-lucide="chevron-down" aria-hidden="true"></i>';
+    button.querySelector('span').textContent = selectedLanguage.label;
+    button.addEventListener('click', () => {
+      search.value = '';
+      filterLanguages();
+      dialog.showModal();
+      if (window.matchMedia('(pointer: fine)').matches) search.focus();
+    });
+    switcher.replaceChildren(button);
   });
-  switcher.replaceChildren(select);
-});
+}
 
 const browserLanguage = navigator.languages[0] || navigator.language;
 const browserLanguageCode = getLanguageCode(browserLanguage);

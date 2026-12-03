@@ -114,7 +114,6 @@
 .language-switcher{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:700;white-space:nowrap}
 .language-switcher a{padding:8px 2px;color:var(--muted)}
 .language-switcher a[aria-current=page]{color:var(--green);text-decoration:underline;text-underline-offset:5px}
-.language-switcher select{max-width:155px;padding:9px 25px 9px 10px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--muted);font:inherit;font-size:11px;font-weight:700}
 .browser-language-indicator{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:5px 10px;margin:0 auto;padding-top:9px;color:var(--muted);font-size:10px;line-height:1.5}
 .browser-language-indicator strong{color:var(--ink);font-weight:700}
 .browser-language-suggestion{display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px 10px}
@@ -161,35 +160,130 @@ details p{font-size:14px}
 .site-footer p,.site-footer>a:last-child{font-size:12px}
 @media(max-width:760px){.hero-description{font-size:14px}.platforms{font-size:10px}.benefit-ribbon span{font-size:11px}.section-intro>p{font-size:14px}.area-label{font-size:9px}.manifest-top>span{font-size:9px}.manifest-column-head{font-size:8px}.manifest-line{font-size:11px}.manifest-line>span{font-size:10px}.manifest-line small{font-size:9px}.paper-footer{font-size:8px}.source-note{font-size:10px}.sample-label{font-size:9px}.route-summary p{font-size:12px}.route-rows strong{font-size:14px}.route-rows li>div>span{font-size:11px}.route-footer{font-size:10px}.workflow-notes p{font-size:12px}.delivery-state-controls button{font-size:11px}.delivery-copy #state-description{font-size:12px}.callout-kicker{font-size:9px}.parcel-callout #callout-detail{font-size:12px}.muted{font-size:10px}.callout-note{font-size:11px}.callout-status{font-size:10px}.outcome-grid p{font-size:13px}.outcome-caption{font-size:8px}.report-row{font-size:11px}.report-bottom{font-size:7px}.record-copy>p:not(.eyebrow){font-size:14px}.closing-inner>p:not(.eyebrow){font-size:13px}.site-footer p,.site-footer>a:last-child{font-size:11px}}
 
-.footer-languages {
-  border-top: 1px solid var(--line);
-  padding-block: 20px 28px;
+/* Language navigation */
+.language-picker-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  max-width: 180px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--green);
+  font: inherit;
 }
 
-.footer-languages h2 {
+.language-picker-trigger span { overflow: hidden; text-overflow: ellipsis; }
+.language-picker-trigger svg { flex: none; width: 16px; height: 16px; }
+.language-picker-trigger svg:last-child { width: 12px; height: 12px; }
+.language-picker-trigger:hover { background: #f4f7ee; }
+
+.language-picker {
+  width: min(560px, calc(100% - 24px));
+  max-height: min(680px, calc(100dvh - 24px));
+  padding: 22px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 18px 70px #152d2438;
+}
+.language-picker[open] { display: flex; flex-direction: column; gap: 14px; }
+.language-picker-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.language-picker h2 { margin: 0; color: var(--ink); font: inherit; font-size: 22px; font-weight: 700; }
+.language-picker-header button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: #f4f7ee;
+  color: var(--green);
+}
+.language-picker svg { width: 19px; height: 19px; flex: none; }
+.language-picker-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--green);
+}
+.language-picker-search:focus-within { outline: 2px solid var(--green); outline-offset: 2px; }
+.language-picker-search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
   color: var(--ink);
   font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  margin-bottom: 10px;
+  font-size: 16px;
 }
-
-.footer-language-links {
+.language-picker-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+  min-height: 0;
+  padding: 2px;
+  margin: 0 -2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.language-picker-results a, .footer-language-links a {
   display: flex;
-  flex-wrap: wrap;
-  gap: 2px 16px;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--ink);
   font-size: 13px;
-  color: var(--muted);
+  line-height: 1.4;
 }
-
-.footer-language-links a {
-  display: inline-block;
-  padding-block: 5px;
-}
-
-.footer-language-links a:hover,
-.footer-language-links a[aria-current="page"] {
-  color: var(--green);
+.language-picker-results a:hover, .footer-language-links a:hover {
+  background: #f4f7ee;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.language-picker-results a[aria-current="page"], .footer-language-links a[aria-current="page"] {
+  background: #e4ead4;
+  color: var(--green);
+  font-weight: 700;
+}
+.language-picker .language-picker-empty { padding: 8px 0; }
+.footer-languages { border-top: 1px solid var(--line); padding-bottom: 20px; }
+.footer-languages summary {
+  justify-content: flex-start;
+  gap: 9px;
+  width: fit-content;
+  min-height: 44px;
+  padding: 10px 4px;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+}
+.footer-languages summary svg, .footer-languages[open] summary svg { transform: none; color: inherit; }
+.footer-languages summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 3px;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+  transform: rotate(45deg);
+}
+.footer-languages[open] summary::after { margin-top: 3px; transform: rotate(225deg); }
+.footer-language-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+  gap: 4px 8px;
+  padding-top: 4px;
+}
+
+@media (max-width: 440px) {
+  .language-picker { padding: 16px; }
+  .site-header .language-picker-trigger { max-width: 126px; padding-inline: 8px; }
 }
