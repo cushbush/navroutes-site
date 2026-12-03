@@ -48,7 +48,7 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 .store-button-disabled{cursor:not-allowed;opacity:.58;filter:saturate(.45)}
 .store-button-disabled .not-yet{font-size:9px;border:1px solid currentColor;padding:4px 6px;white-space:nowrap}
-.site-footer nav{display:flex;gap:20px;align-items:center}
+.site-footer nav{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
 .site-footer nav a:hover{text-decoration:underline;text-underline-offset:4px}
 .legal-page{background:#f7f9f6}
 .legal-content{padding-block:70px 95px;max-width:850px}
@@ -160,3 +160,36 @@ details p{font-size:14px}
 .closing-inner>p:not(.eyebrow){font-size:15px}
 .site-footer p,.site-footer>a:last-child{font-size:12px}
 @media(max-width:760px){.hero-description{font-size:14px}.platforms{font-size:10px}.benefit-ribbon span{font-size:11px}.section-intro>p{font-size:14px}.area-label{font-size:9px}.manifest-top>span{font-size:9px}.manifest-column-head{font-size:8px}.manifest-line{font-size:11px}.manifest-line>span{font-size:10px}.manifest-line small{font-size:9px}.paper-footer{font-size:8px}.source-note{font-size:10px}.sample-label{font-size:9px}.route-summary p{font-size:12px}.route-rows strong{font-size:14px}.route-rows li>div>span{font-size:11px}.route-footer{font-size:10px}.workflow-notes p{font-size:12px}.delivery-state-controls button{font-size:11px}.delivery-copy #state-description{font-size:12px}.callout-kicker{font-size:9px}.parcel-callout #callout-detail{font-size:12px}.muted{font-size:10px}.callout-note{font-size:11px}.callout-status{font-size:10px}.outcome-grid p{font-size:13px}.outcome-caption{font-size:8px}.report-row{font-size:11px}.report-bottom{font-size:7px}.record-copy>p:not(.eyebrow){font-size:14px}.closing-inner>p:not(.eyebrow){font-size:13px}.site-footer p,.site-footer>a:last-child{font-size:11px}}
+
+.footer-languages {
+  border-top: 1px solid var(--line);
+  padding-block: 20px 28px;
+}
+
+.footer-languages h2 {
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.footer-language-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.footer-language-links a {
+  display: inline-block;
+  padding-block: 5px;
+}
+
+.footer-language-links a:hover,
+.footer-language-links a[aria-current="page"] {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
