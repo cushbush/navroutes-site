@@ -56,16 +56,20 @@ const translations = {
   'sr-latn': ['Preskoči na sadržaj', 'Početna', 'Funkcije', 'Podrška', 'Preuzmi aplikaciju', 'Pogledaj u App Storeu', 'Plan za svaku dostavnu rutu.', 'Planiraj rute, drži detalje dostave na jednom mjestu i odaberi period naplate koji ti odgovara.', 'OPCIJE NAPLATE', 'Odaberi plan', 'Svaki plan omogućava pristup NavRoutes funkcijama uz pretplatu. Pretplatom upravljaš putem svog Apple računa.', 'Sedmično', 'Mjesečno', 'Godišnje', '/ sedmica', '/ mjesec', '/ godina', 'NavRoutes je besplatan za preuzimanje. Za plaćene funkcije potrebna je pretplata.', 'Referentne cijene za Ujedinjeno Kraljevstvo važe od 19. oktobra 2026.', 'CIJENE ŠIROM SVIJETA', 'Lokalna cijena u App Storeu', 'Gore navedene cijene su referentne cijene britanskog App Storea. Apple određuje lokalne cijene za svaku prodavnicu, pa cijene u drugim zemljama mogu odstupati od direktne konverzije i uključivati lokalne poreze. Prije pretplate App Store će prikazati tačnu cijenu i valutu za tvoju zemlju ili regiju.', 'Privatnost', 'Uslovi', 'Napravljeno za svakodnevnu dostavnu rutu.']
 };
 
-const localeFromPath = window.location.pathname.split('/').filter(Boolean);
-const pathLanguage = localeFromPath.length > 1 && localeFromPath.at(-1) === 'pricing.html'
-  ? localeFromPath.at(-2)
-  : null;
-const queryLanguage = new URLSearchParams(window.location.search).get('lang');
-const language = (queryLanguage || pathLanguage || 'en').toLowerCase();
-const baseLanguage = language.split('-')[0];
-let copy = translations[language] || translations[baseLanguage] || english;
-if (language === 'sr-rs') copy = translations.sr;
-if (language === 'sr-me') copy = translations['sr-latn'];
+const pricingLocales = new Set([
+  'en', 'be', 'bg', 'bs', 'cs', 'da', 'de', 'de-at', 'de-ch', 'el', 'el-cy',
+  'en-ie', 'es', 'et', 'fi', 'fr', 'fr-lu', 'hr', 'hu', 'is', 'it', 'lt', 'lv',
+  'mk', 'mt', 'nb', 'nl', 'nl-be', 'pl', 'pt', 'ro', 'ro-md', 'sk', 'sl',
+  'sq', 'sq-xk', 'sr-me', 'sr-rs', 'sv', 'tr', 'uk'
+]);
+
+const pathParts = window.location.pathname.split('/').filter(Boolean);
+const pathLocale = pathParts.length === 2 && pathParts[1] === 'pricing.html'
+  ? pathParts[0].toLowerCase()
+  : 'en';
+const pageLocale = pricingLocales.has(pathLocale) ? pathLocale : 'en';
+const requestedLocale = new URLSearchParams(window.location.search).get('lang')?.toLowerCase();
+const priceLocale = pricingLocales.has(requestedLocale) ? requestedLocale : pageLocale;
 
 const localizedMarketCopy = {
   en: ['Local App Store prices for {country}, effective 19 October 2026.', 'Prices shown are the local App Store prices scheduled for this market. Apple can change price points; the App Store purchase sheet shows the exact charge before you confirm.'],
@@ -102,7 +106,6 @@ const localizedMarketCopy = {
   sr: ['Локалне цене App Store-а за тржиште {country}, од 19. октобра 2026.', 'Изнад су локалне цене App Store-а планиране за ово тржиште. Apple може да их промени; App Store приказује тачан износ пре потврде.'],
   'sr-latn': ['Lokalne App Store cijene za tržište {country}, od 19. oktobra 2026.', 'Iznad su lokalne App Store cijene planirane za ovo tržište. Apple ih može promijeniti; App Store prikazuje tačan iznos prije potvrde.']
 };
-const localizedCopyKey = language === 'sr-me' ? 'sr-latn' : language === 'sr-rs' ? 'sr' : baseLanguage;
 const pricingEyebrows = {
   en: 'NAVROUTES FOR IPHONE · SUBSCRIPTIONS',
   pl: 'NAVROUTES NA IPHONE · SUBSKRYPCJE',
@@ -173,73 +176,118 @@ const currentPriceCopy = {
   sr: ['Тренутне цене App Store-а за тржиште {country}, проверено 21. октобра 2026.', 'Изнад су наведене тренутне цене App Store-а за ово тржиште. Apple може да их промени; App Store приказује тачан износ пре потврде.'],
   'sr-latn': ['Trenutne cijene App Storea za tržište {country}, provjereno 21. oktobra 2026.', 'Iznad su navedene trenutne cijene App Storea za ovo tržište. Apple ih može promijeniti; App Store prikazuje tačan iznos prije potvrde.']
 };
-const selectedPriceCopy = currentPriceCopy[language] ||
-  currentPriceCopy[localizedCopyKey] ||
-  currentPriceCopy[baseLanguage] ||
-  localizedMarketCopy[language] ||
-  localizedMarketCopy[localizedCopyKey] ||
-  localizedMarketCopy.en;
-copy = [...copy];
-copy[18] = selectedPriceCopy[0];
-copy[21] = selectedPriceCopy[1];
-const pricingEyebrow = document.querySelector('[data-i18n="eyebrow"]');
-if (pricingEyebrow) {
-  pricingEyebrow.textContent = pricingEyebrows[localizedCopyKey] || pricingEyebrows[baseLanguage] || pricingEyebrows.en;
+function renderPricingCopy(language, countryName) {
+  const baseLanguage = language.split('-')[0];
+  const copyKey = language === 'sr-me' ? 'sr-latn' : language === 'sr-rs' ? 'sr' : baseLanguage;
+  const copy = [...(translations[language] || translations[copyKey] || english)];
+  const priceCopy = currentPriceCopy[language] ||
+    currentPriceCopy[copyKey] ||
+    localizedMarketCopy[language] ||
+    localizedMarketCopy[copyKey] ||
+    localizedMarketCopy.en;
+  const pricingEyebrow = document.querySelector('[data-i18n="eyebrow"]');
+  if (pricingEyebrow) pricingEyebrow.textContent = pricingEyebrows[copyKey] || pricingEyebrows.en;
+
+  document.documentElement.lang = language === 'sr-me' ? 'sr-Latn-ME' : language;
+  document.title = copy[keys.indexOf('title')] + ' | NavRoutes';
+  document.querySelector('meta[name="description"]')?.setAttribute('content', copy[keys.indexOf('intro')]);
+
+  const homePath = language === 'en' ? '/' : '/' + language + '/';
+  document.querySelector('link[rel="canonical"]')?.setAttribute(
+    'href', 'https://navroutes.com' + homePath + 'pricing.html'
+  );
+
+  // Keep the published fallback date and market text until the live data is ready.
+  if (countryName) {
+    copy[keys.indexOf('effective')] = priceCopy[0].replace('{country}', countryName);
+    copy[keys.indexOf('regionalCopy')] = priceCopy[1];
+  }
+
+  document.querySelectorAll('[data-i18n]').forEach(element => {
+    const index = keys.indexOf(element.dataset.i18n);
+    if (index === -1 || !copy[index]) return;
+    if (!countryName && (element.dataset.i18n === 'effective' || element.dataset.i18n === 'regionalCopy')) return;
+    element.textContent = copy[index];
+  });
+
+  document.querySelectorAll('[data-home]').forEach(link => {
+    link.setAttribute('href', homePath);
+  });
+  document.querySelectorAll('[data-i18n="features"]').forEach(link => {
+    link.setAttribute('href', language === 'en' ? '/marketing.html' : homePath + '#features');
+  });
+  document.querySelectorAll('[data-i18n="support"]').forEach(link => {
+    link.setAttribute('href', homePath + 'support.html');
+  });
 }
 
-document.documentElement.lang = language;
-document.title = `${copy[keys.indexOf('title')]} | NavRoutes`;
-document.querySelector('meta[name="description"]')?.setAttribute('content', copy[keys.indexOf('intro')]);
-document.querySelector('link[rel="canonical"]')?.setAttribute(
-  'href',
-  `https://navroutes.com${language === 'en' ? '' : `/${encodeURIComponent(language)}`}/pricing.html`
-);
+renderPricingCopy(pageLocale);
 
-document.querySelectorAll('[data-i18n]').forEach(element => {
-  const index = keys.indexOf(element.dataset.i18n);
-  if (index !== -1 && copy[index]) element.textContent = copy[index];
-});
-
-const homePath = language === 'en' ? '/' : `/${language}/`;
-document.querySelectorAll('[data-home]').forEach(link => {
-  link.setAttribute('href', homePath);
-});
-document.querySelectorAll('[data-i18n="features"]').forEach(link => {
-  link.setAttribute('href', language === 'en' ? '/marketing.html' : `/${language}/#features`);
-});
-document.querySelectorAll('[data-i18n="support"]').forEach(link => {
-  link.setAttribute('href', language === 'en' ? '/support.html' : `/${language}/support.html`);
-});
+const savedPriceNotices = {
+  en: 'Showing saved prices. Check the App Store for the latest price.',
+  be: 'Паказаны захаваныя цэны. Актуальныя цэны глядзіце ў App Store.',
+  bg: 'Показани са запазените цени. Проверете актуалните цени в App Store.',
+  bs: 'Prikazane su sačuvane cijene. Provjerite najnovije cijene u App Storeu.',
+  cs: 'Zobrazují se uložené ceny. Aktuální ceny najdete v App Storu.',
+  da: 'Viser gemte priser. Se de aktuelle priser i App Store.',
+  de: 'Gespeicherte Preise werden angezeigt. Die aktuellen Preise findest du im App Store.',
+  el: 'Εμφανίζονται αποθηκευμένες τιμές. Δείτε τις τρέχουσες τιμές στο App Store.',
+  es: 'Se muestran los precios guardados. Consulta los precios actuales en el App Store.',
+  et: 'Kuvatakse salvestatud hindu. Kehtivaid hindu vaata App Store’ist.',
+  fi: 'Näytetään tallennetut hinnat. Tarkista ajantasaiset hinnat App Storesta.',
+  fr: 'Les tarifs enregistrés sont affichés. Consultez l’App Store pour connaître les tarifs actuels.',
+  hr: 'Prikazane su spremljene cijene. Provjeri aktualne cijene u App Storeu.',
+  hu: 'A mentett árak láthatók. Az aktuális árakat az App Store-ban találod.',
+  is: 'Vistað verð er sýnt. Athugaðu núverandi verð í App Store.',
+  it: 'Sono mostrati i prezzi salvati. Controlla i prezzi attuali nell’App Store.',
+  lt: 'Rodomos išsaugotos kainos. Naujausias kainas rasite „App Store“.',
+  lv: 'Tiek rādītas saglabātās cenas. Aktuālās cenas skatiet App Store.',
+  mk: 'Прикажани се зачуваните цени. Проверете ги тековните цени во App Store.',
+  mt: 'Qed jintwerew il-prezzijiet issejvjati. Iċċekkja l-prezzijiet attwali fl-App Store.',
+  nb: 'Viser lagrede priser. Sjekk gjeldende priser i App Store.',
+  nl: 'Opgeslagen prijzen worden getoond. Bekijk de actuele prijzen in de App Store.',
+  pl: 'Wyświetlane są zapisane ceny. Aktualne ceny sprawdzisz w App Store.',
+  pt: 'São apresentados os preços guardados. Consulte os preços atuais na App Store.',
+  ro: 'Sunt afișate prețurile salvate. Verifică prețurile actuale în App Store.',
+  sk: 'Zobrazujú sa uložené ceny. Aktuálne ceny nájdeš v App Store.',
+  sl: 'Prikazane so shranjene cene. Trenutne cene preveri v trgovini App Store.',
+  sq: 'Po shfaqen çmimet e ruajtura. Kontrolloni çmimet aktuale në App Store.',
+  sr: 'Приказане су сачуване цене. Проверите актуелне цене у App Store-у.',
+  'sr-latn': 'Prikazane su sačuvane cijene. Provjerite aktuelne cijene u App Store-u.',
+  sv: 'Sparade priser visas. Se aktuella priser i App Store.',
+  tr: 'Kayıtlı fiyatlar gösteriliyor. Güncel fiyatları App Store’dan kontrol edin.',
+  uk: 'Показано збережені ціни. Актуальні ціни можна переглянути в App Store.'
+};
 
 fetch('/pricing-data.json')
   .then(response => {
-    if (!response.ok) throw new Error(`Pricing data request failed with status ${response.status}`);
+    if (!response.ok) throw new Error('Pricing data request failed with status ' + response.status);
     return response.json();
   })
   .then(data => {
-    const market = data.markets?.[language] || data.markets?.[baseLanguage];
-    if (!market || !market.prices || !market.currency || !market.region) {
-      throw new Error(`Pricing data is missing the ${language} storefront`);
+    const market = data.markets?.[priceLocale];
+    if (!market?.prices || !market.currency || !market.region || !market.name) {
+      throw new Error('Pricing data is missing the ' + priceLocale + ' storefront');
     }
-    const formatter = new Intl.NumberFormat(language, {
-      style: 'currency',
-      currency: market.currency
+    const formatter = new Intl.NumberFormat(priceLocale, { style: 'currency', currency: market.currency });
+    const prices = ['weekly', 'monthly', 'yearly'].map(plan => {
+      const amount = market.prices[plan];
+      const element = document.querySelector('[data-price="' + plan + '"]');
+      if (!element || !Number.isFinite(amount)) throw new Error('Invalid price or missing element for ' + plan);
+      return { element, text: formatter.format(amount) };
     });
-    Object.entries(market.prices).forEach(([plan, amount]) => {
-      if (!Number.isFinite(amount)) throw new Error(`Pricing data contains an invalid ${plan} price`);
-      const price = document.querySelector(`[data-price="${plan}"]`);
-      if (!price) throw new Error(`Missing price element for ${plan}`);
-      price.textContent = formatter.format(amount);
-    });
-    const countryName = new Intl.DisplayNames([language], { type: 'region' }).of(market.region) || market.name;
-    const effective = document.querySelector('[data-i18n="effective"]');
-    if (effective) effective.textContent = copy[18].replace('{country}', countryName);
+    const countryName = typeof Intl.DisplayNames === 'function'
+      ? new Intl.DisplayNames([priceLocale], { type: 'region' }).of(market.region) || market.name
+      : market.name;
+    renderPricingCopy(priceLocale, countryName);
+    prices.forEach(({ element, text }) => { element.textContent = text; });
   })
   .catch(error => {
     console.error('Unable to load NavRoutes local prices.', error);
     const notice = document.createElement('p');
     notice.className = 'pricing-data-error';
     notice.setAttribute('role', 'alert');
-    notice.textContent = 'Saved App Store prices could not be loaded. Check the App Store for the latest price in your region.';
+    const noticeLocale = pageLocale === 'sr-me' ? 'sr-latn' : pageLocale.split('-')[0];
+    notice.textContent = savedPriceNotices[noticeLocale] || savedPriceNotices.en;
     document.querySelector('.pricing-plans')?.prepend(notice);
   });
